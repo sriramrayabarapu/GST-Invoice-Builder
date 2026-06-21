@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Professional Indian GST Invoice Calculator</title>
+  <!-- Google Fonts for Modern Typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Split Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Premium Fintech Splash Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="light-reflection left"></div>
+    <div class="light-reflection right"></div>
+    <div class="particles-container" id="particles-container"></div>
+    <div class="splash-content">
+      <div class="logo-3d-wrapper">
+        <div class="logo-3d-card">
+          <div class="logo-face">₹</div>
+          <div class="light-streak"></div>
+        </div>
+        <div class="floating-shadow"></div>
+      </div>
+      <h1 class="splash-title">GST Invoice</h1>
+    </div>
+  </div>
+
+  <!-- Premium Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">₹</div>
+      <span>GST Invoice Builder</span>
+    </div>
+    
+    <div class="header-controls">
+      <!-- Theme Selection Panel -->
+      <div class="theme-selector">
+        <button onclick="setTheme('default')" class="theme-dot default" title="Midnight Navy"></button>
+        <button onclick="setTheme('emerald')" class="theme-dot emerald" title="Forest Emerald"></button>
+        <button onclick="setTheme('amber')" class="theme-dot amber" title="Warm Amber"></button>
+        <button onclick="setTheme('dark')" class="theme-dot dark" title="Dark Slate"></button>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn-outline" onclick="resetAll()">New Invoice</button>
+        <button class="btn-primary" onclick="printInvoice()">⬇ Save PDF / Print</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- Left Column: Settings and Input Form -->
+    <div class="form-panel">
+      
+      <!-- Business details -->
+      <div class="form-section">
+        <div class="section-label">
+          <span>Your Business Profile</span>
+          <span class="section-actions" onclick="clearSavedProfile()" title="Clear cached data from localstorage">Clear Cache</span>
+        </div>
+        <div class="field-row full">
+          <div class="field">
+            <label for="sellerName">Company / Business Name</label>
+            <input type="text" id="sellerName" placeholder="e.g. Acme Enterprise Services" oninput="update()">
+          </div>
+        </div>
+        <div class="field-row full">
+          <div class="field">
+            <label for="sellerAddress">Address</label>
+            <textarea id="sellerAddress" rows="2" placeholder="Door No, Building Name, Street Name, State - PIN" oninput="update()"></textarea>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="sellerGSTIN">Business GSTIN</label>
+            <input type="text" id="sellerGSTIN" placeholder="e.g. 36AABCU9603R1ZX" maxlength="15" oninput="update()" style="text-transform:uppercase">
+          </div>
+          <div class="field">
+            <label for="sellerPhone">Contact Phone</label>
+            <input type="text" id="sellerPhone" placeholder="e.g. +91 98765 43210" oninput="update()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Client details -->
+      <div class="form-section">
+        <div class="section-label">Bill To (Customer)</div>
+        <div class="field-row full">
+          <div class="field">
+            <label for="buyerName">Customer Name</label>
+            <input type="text" id="buyerName" placeholder="e.g. Wayne Industries India" oninput="update()">
+          </div>
+        </div>
+        <div class="field-row full">
+          <div class="field">
+            <label for="buyerAddress">Customer Address</label>
+            <textarea id="buyerAddress" rows="2" placeholder="Corporate Office, IT Park, City, State - PIN" oninput="update()"></textarea>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="buyerGSTIN">Customer GSTIN (optional)</label>
+            <input type="text" id="buyerGSTIN" placeholder="e.g. 36AABCU9603R1ZX" maxlength="15" oninput="update()" style="text-transform:uppercase">
+          </div>
+          <div class="field">
+            <label for="buyerState">Supply State</label>
+            <select id="buyerState" onchange="handleBuyerStateChange()">
+              <option value="same">Same State (Intra-State CGST+SGST)</option>
+              <option value="diff">Different State (Inter-State IGST)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoice Metadata -->
+      <div class="form-section">
+        <div class="section-label">Invoice Reference</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="invNumber">Invoice ID</label>
+            <input type="text" id="invNumber" placeholder="e.g. INV-2026-001" oninput="update()">
+          </div>
+          <div class="field">
+            <label for="invDate">Date of Issue</label>
+            <input type="date" id="invDate" oninput="update()">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="dueDate">Payment Due Date</label>
+            <input type="date" id="dueDate" oninput="update()">
+          </div>
+          <div class="field">
+            <label for="placeOfSupply">Place of Supply (POS)</label>
+            <input type="text" id="placeOfSupply" placeholder="e.g. Maharashtra" oninput="update()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Items List -->
+      <div class="form-section">
+        <div class="section-label">Products / Services Ledger</div>
+        <div class="items-header">
+          <span>Description</span>
+          <span>HSN/SAC</span>
+          <span>Qty</span>
+          <span>Rate (₹)</span>
+          <span>GST</span>
+          <span>Amount</span>
+          <span></span>
+        </div>
+        <div id="itemsContainer"></div>
+        <button class="btn-add-item" onclick="addItem()">+ Add Line Item</button>
+      </div>
+
+      <!-- GST Type Toggle Buttons (Syncs with state dropdown) -->
+      <div class="form-section">
+        <div class="section-label">GST Compliance Mode</div>
+        <div class="gst-toggle">
+          <button class="toggle-btn active" id="intraBtn" onclick="setGSTMode('intra')">
+            Intra-State CGST + SGST<br>
+            <small style="font-weight:400;color:var(--muted)">Intra State (Local)</small>
+          </button>
+          <button class="toggle-btn" id="interBtn" onclick="setGSTMode('inter')">
+            Inter-State IGST<br>
+            <small style="font-weight:400;color:var(--muted)">Inter State (Out-of-state)</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Trade Discounts and Shipping Charges -->
+      <div class="form-section">
+        <div class="section-label">Discounts & Logistics Surcharges</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="discountPct">Trade Discount (%)</label>
+            <input type="number" id="discountPct" placeholder="0" min="0" max="100" step="0.1" value="0" oninput="update()">
+          </div>
+          <div class="field">
+            <label for="shippingAmt">Shipping / Packaging (₹)</label>
+            <input type="number" id="shippingAmt" placeholder="0.00" min="0" step="0.01" value="0" oninput="update()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank profile & Notes -->
+      <div class="form-section">
+        <div class="section-label">Terms and Payment Processing Details</div>
+        <div class="field-row full">
+          <div class="field">
+            <label for="bankDetails">Company Bank Details</label>
+            <textarea id="bankDetails" rows="3" placeholder="Bank: State Bank of India&#10;A/C No: 123456789012&#10;IFSC Code: SBIN0001234&#10;Branch: Mumbai Main Branch" oninput="update()"></textarea>
+          </div>
+        </div>
+        <div class="field-row full">
+          <div class="field">
+            <label for="notes">Invoicing Terms / Declaration Notes</label>
+            <textarea id="notes" rows="2" placeholder="1. Payment due within 15 days of invoice date.&#10;2. Goods once sold will not be taken back." oninput="update()"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Live Printable Preview -->
+    <div class="preview-panel">
+      <div class="preview-wrap">
+        <div class="preview-toolbar">
+          <div class="preview-label">TAX INVOICE LIVE DRAFT</div>
+          <div class="preview-actions">
+            <button class="btn-outline" style="color:var(--text);border-color:var(--border)" onclick="printInvoice()">⬇ Print / PDF Layout</button>
+          </div>
+        </div>
+        
+        <!-- Live rendered document -->
+        <div class="invoice-doc" id="invoiceDoc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Logic -->
+  <script src="js/script.js"></script>
+</body>
+</html>
